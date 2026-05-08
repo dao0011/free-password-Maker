@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Password Generator — Secure & Local</title>
+  <meta name="description" content="Generate strong random passwords in your browser. Customizable length and character sets. Multiple languages, dark mode.">
+  <meta name="keywords" content="password generator, strong password, secure password, browser-only">
+  <meta name="author" content="Free Web Tools">
+  <style>
+    :root {
+      --bg: #eef2ff;
+      --card: #fdfcff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e8e4f0;
+      --accent: #5b7cfa;
+      --accent-hover: #4f6ee8;
+      --accent-soft: #e8eeff;
+      --success: #0d9488;
+      --radius: 16px;
+      --shadow: 0 4px 6px -1px rgba(91, 124, 250, 0.08), 0 14px 28px -6px rgba(30, 41, 59, 0.1);
+      --body-gradient: linear-gradient(168deg, #eef2ff 0%, #fdf2f8 42%, #ecfdf5 100%);
+    }
+
+    [data-theme="dark"] {
+      --bg: #141a24;
+      --card: #1c2433;
+      --text: #e8edf5;
+      --muted: #94a3b8;
+      --border: #2d3748;
+      --accent: #7dd3fc;
+      --accent-hover: #38bdf8;
+      --accent-soft: rgba(125, 211, 252, 0.12);
+      --success: #34d399;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.25), 0 14px 28px -6px rgba(0, 0, 0, 0.45);
+      --body-gradient: linear-gradient(168deg, #1a2230 0%, #1a1f2e 48%, #0f1729 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans", "Noto Sans Arabic", sans-serif;
+      background: var(--body-gradient);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      padding: 20px 16px 32px;
+      transition: background 0.25s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 32px auto;
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    @media (min-width: 400px) {
+      .container {
+        padding: 32px 28px;
+      }
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 22px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .controls {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-outline:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .lang-row {
+      width: 100%;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lang-row label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .lang-row select {
+      width: 100%;
+      max-width: 280px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .lang-row select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .password-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+      margin-bottom: 10px;
+    }
+
+    .password-box {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 1rem;
+      font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+      word-break: break-all;
+      line-height: 1.5;
+      min-height: 3.25rem;
+    }
+
+    .btn-copy {
+      flex-shrink: 0;
+      align-self: stretch;
+      min-width: 72px;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--border);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .btn-copy:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--card);
+    }
+
+    .btn-copy:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .strength-wrap {
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--strength-border, var(--border));
+      background: var(--strength-bg, rgba(255, 255, 255, 0.65));
+      transition: background 0.22s ease, border-color 0.22s ease;
+    }
+
+    .strength-wrap[data-strength="none"] {
+      --strength-bg: rgba(248, 250, 252, 0.85);
+      --strength-border: rgba(203, 213, 225, 0.65);
+    }
+
+    .strength-wrap[data-strength="weak"] {
+      --strength-bg: rgba(254, 249, 195, 0.55);
+      --strength-border: rgba(250, 204, 21, 0.28);
+    }
+
+    .strength-wrap[data-strength="strong"] {
+      --strength-bg: rgba(204, 251, 241, 0.55);
+      --strength-border: rgba(45, 212, 191, 0.35);
+    }
+
+    .strength-wrap[data-strength="very"] {
+      --strength-bg: rgba(167, 243, 208, 0.45);
+      --strength-border: rgba(16, 185, 129, 0.38);
+    }
+
+    body[data-theme="dark"] .strength-wrap[data-strength="none"] {
+      --strength-bg: rgba(30, 41, 59, 0.75);
+      --strength-border: rgba(71, 85, 105, 0.55);
+    }
+
+    body[data-theme="dark"] .strength-wrap[data-strength="weak"] {
+      --strength-bg: rgba(120, 53, 15, 0.25);
+      --strength-border: rgba(245, 158, 11, 0.35);
+    }
+
+    body[data-theme="dark"] .strength-wrap[data-strength="strong"] {
+      --strength-bg: rgba(6, 78, 59, 0.28);
+      --strength-border: rgba(52, 211, 153, 0.35);
+    }
+
+    body[data-theme="dark"] .strength-wrap[data-strength="very"] {
+      --strength-bg: rgba(6, 95, 70, 0.35);
+      --strength-border: rgba(16, 185, 129, 0.45);
+    }
+
+    .strength {
+      font-size: 0.875rem;
+      margin: 0;
+      color: var(--muted);
+    }
+
+    .strength strong {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    body[data-theme="dark"] .strength strong {
+      color: #6ee7b7;
+    }
+
+    .row {
+      margin: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .row label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .length-block {
+      margin: 0 0 20px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    .length-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .length-head label {
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .length-value {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 1rem;
+      color: var(--accent);
+      min-width: 2ch;
+      text-align: right;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-top: 14px;
+      margin-bottom: 6px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9375rem;
+    }
+
+    input[type="text"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .generate-btn {
+      width: 100%;
+      padding: 14px;
+      font-size: 0.9375rem;
+      border-radius: 12px;
+      margin: 0 0 16px;
+      min-height: 48px;
+    }
+
+    .tagline {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.55);
+      font-size: 0.75rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    body[data-theme="dark"] .tagline {
+      background: rgba(30, 41, 59, 0.5);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120%);
+      background: var(--text);
+      color: var(--card);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      z-index: 100;
+      box-shadow: var(--shadow);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .toast.err {
+      background: #dc2626;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="title" id="titleText">Password Generator</div>
+      <div class="controls">
+        <button type="button" class="btn btn-outline" id="darkMode" title="Toggle theme">🌙</button>
+      </div>
+      <div class="lang-row">
+        <label for="locale" id="lblLocale">Language</label>
+        <select id="locale" aria-describedby="lblLocale"></select>
+      </div>
+    </div>
+
+    <div class="password-row">
+      <div class="password-box" id="result" data-empty="1">Click Generate</div>
+      <button type="button" class="btn-copy" id="copyBtn" disabled aria-label="Copy password">Copy</button>
+    </div>
+    <div class="strength-wrap" id="strengthWrap" data-strength="none">
+      <div class="strength"><span id="strengthPrefix">Strength:</span> <strong id="strength">None</strong></div>
+    </div>
+
+    <button type="button" class="btn generate-btn" id="generate">Generate Password</button>
+
+    <div class="length-block">
+      <div class="length-head">
+        <label for="length" id="lblLength">Password Length</label>
+        <span class="length-value" id="lengthDisplay" aria-hidden="true">16</span>
+      </div>
+      <input
+        type="range"
+        id="length"
+        min="4"
+        max="64"
+        value="16"
+        aria-valuemin="4"
+        aria-valuemax="64"
+        aria-valuenow="16"
+        aria-valuetext="16 characters"
+      />
+    </div>
+
+    <div class="row">
+      <label for="upper" id="lblUpper">Uppercase (A-Z)</label>
+      <input type="checkbox" id="upper" checked>
+    </div>
+    <div class="row">
+      <label for="lower" id="lblLower">Lowercase (a-z)</label>
+      <input type="checkbox" id="lower" checked>
+    </div>
+    <div class="row">
+      <label for="num" id="lblNum">Numbers (0-9)</label>
+      <input type="checkbox" id="num" checked>
+    </div>
+    <div class="row">
+      <label for="sym" id="lblSym">Symbols (!@#$)</label>
+      <input type="checkbox" id="sym" checked>
+    </div>
+    <div class="row">
+      <label for="exclude" id="lblExclude">Exclude Similar (0,O,1,l)</label>
+      <input type="checkbox" id="exclude">
+    </div>
+
+    <label class="field-label" for="customSym" id="lblCustomSym">Custom Symbols (optional)</label>
+    <input type="text" id="customSym" placeholder="!@#$%^&*" autocomplete="off" spellcheck="false">
+
+    <p class="tagline" id="tagline"></p>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * Password generation uses crypto.getRandomValues only in this page.
+     * No fetch / XMLHttpRequest / sendBeacon / WebSocket — passwords are never uploaded to any server.
+     * Theme preference may be saved in localStorage; generated passwords are not stored.
+     */
+    const LOCALE_LIST = [
+      { code: "en", label: "English" },
+      { code: "zh", label: "简体中文" },
+      { code: "es", label: "Español" },
+      { code: "fr", label: "Français" },
+      { code: "de", label: "Deutsch" },
+      { code: "ja", label: "日本語" },
+      { code: "pt", label: "Português" },
+      { code: "ru", label: "Русский" },
+      { code: "ar", label: "العربية" },
+      { code: "ko", label: "한국어" },
+      { code: "it", label: "Italiano" },
+      { code: "hi", label: "हिन्दी" },
+    ];
+
+    const I18N = {
+      en: {
+        title: "Password Generator",
+        placeholder: "Click Generate",
+        strengthPrefix: "Strength:",
+        strength_none: "None",
+        strength_weak: "Weak",
+        strength_strong: "Strong",
+        strength_very: "Very Strong",
+        generate: "Generate Password",
+        copy: "Copy",
+        copyAria: "Copy password",
+        lengthLabel: "Password Length",
+        upper: "Uppercase (A-Z)",
+        lower: "Lowercase (a-z)",
+        num: "Numbers (0-9)",
+        sym: "Symbols (!@#$)",
+        exclude: "Exclude similar (0, O, 1, l)",
+        customSym: "Custom symbols (optional)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "No data stored in the cloud; everything runs in your browser.\nPasswords are never uploaded or sent over the network.",
+        alertNoCharset: "Select at least one character type.",
+        alertCannot: "Cannot generate a password with the current options.",
+        toastGenFirst: "Generate a password first.",
+        toastCopied: "Copied to clipboard",
+        toastCopyFail: "Copy failed — copy manually",
+        themeToggle: "Toggle light / dark theme",
+        langLabel: "Language",
+        charsUnit: "characters",
+      },
+      zh: {
+        title: "随机密码生成器",
+        placeholder: "点击生成",
+        strengthPrefix: "强度：",
+        strength_none: "无",
+        strength_weak: "弱",
+        strength_strong: "强",
+        strength_very: "很强",
+        generate: "生成密码",
+        copy: "复制",
+        copyAria: "复制密码",
+        lengthLabel: "密码长度",
+        upper: "大写字母 (A-Z)",
+        lower: "小写字母 (a-z)",
+        num: "数字 (0-9)",
+        sym: "符号 (!@#$)",
+        exclude: "排除易混淆字符 (0、O、1、l)",
+        customSym: "自定义符号（可选）",
+        customPlaceholder: "!@#$%^&*",
+        tagline: "不在云端保存数据，全部在本机浏览器中完成。\n密码不会上传，也不会通过网络发送。",
+        alertNoCharset: "请至少选择一种字符类型。",
+        alertCannot: "当前选项无法生成密码。",
+        toastGenFirst: "请先生成密码。",
+        toastCopied: "已复制到剪贴板",
+        toastCopyFail: "复制失败，请手动复制",
+        themeToggle: "切换浅色 / 深色主题",
+        langLabel: "语言",
+        charsUnit: "个字符",
+      },
+      es: {
+        title: "Generador de contraseñas",
+        placeholder: "Pulse Generar",
+        strengthPrefix: "Fortaleza:",
+        strength_none: "Ninguna",
+        strength_weak: "Débil",
+        strength_strong: "Fuerte",
+        strength_very: "Muy fuerte",
+        generate: "Generar contraseña",
+        copy: "Copiar",
+        copyAria: "Copiar contraseña",
+        lengthLabel: "Longitud",
+        upper: "Mayúsculas (A-Z)",
+        lower: "Minúsculas (a-z)",
+        num: "Números (0-9)",
+        sym: "Símbolos (!@#$)",
+        exclude: "Excluir similares (0, O, 1, l)",
+        customSym: "Símbolos personalizados (opcional)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "Sin datos en la nube; todo se ejecuta en tu navegador.\nLas contraseñas no se suben ni se envían por red.",
+        alertNoCharset: "Seleccione al menos un tipo de carácter.",
+        alertCannot: "No se puede generar con las opciones actuales.",
+        toastGenFirst: "Genere primero una contraseña.",
+        toastCopied: "Copiado al portapapeles",
+        toastCopyFail: "Error al copiar — cópiela manualmente",
+        themeToggle: "Cambiar tema claro / oscuro",
+        langLabel: "Idioma",
+        charsUnit: "caracteres",
+      },
+      fr: {
+        title: "Générateur de mots de passe",
+        placeholder: "Cliquez sur Générer",
+        strengthPrefix: "Robustesse :",
+        strength_none: "Aucune",
+        strength_weak: "Faible",
+        strength_strong: "Fort",
+        strength_very: "Très fort",
+        generate: "Générer un mot de passe",
+        copy: "Copier",
+        copyAria: "Copier le mot de passe",
+        lengthLabel: "Longueur",
+        upper: "Majuscules (A-Z)",
+        lower: "Minuscules (a-z)",
+        num: "Chiffres (0-9)",
+        sym: "Symboles (!@#$)",
+        exclude: "Exclure les caractères ambigus (0, O, 1, l)",
+        customSym: "Symboles personnalisés (facultatif)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "Aucune donnée dans le cloud ; tout s'exécute dans votre navigateur.\nLes mots de passe ne sont jamais envoyés sur le réseau.",
+        alertNoCharset: "Sélectionnez au moins un type de caractère.",
+        alertCannot: "Impossible de générer avec les options actuelles.",
+        toastGenFirst: "Générez d'abord un mot de passe.",
+        toastCopied: "Copié dans le presse-papiers",
+        toastCopyFail: "Échec de la copie — copiez manuellement",
+        themeToggle: "Basculer thème clair / sombre",
+        langLabel: "Langue",
+        charsUnit: "caractères",
+      },
+      de: {
+        title: "Passwort-Generator",
+        placeholder: "Auf Generieren klicken",
+        strengthPrefix: "Stärke:",
+        strength_none: "Keine",
+        strength_weak: "Schwach",
+        strength_strong: "Stark",
+        strength_very: "Sehr stark",
+        generate: "Passwort erzeugen",
+        copy: "Kopieren",
+        copyAria: "Passwort kopieren",
+        lengthLabel: "Passwortlänge",
+        upper: "Großbuchstaben (A-Z)",
+        lower: "Kleinbuchstaben (a-z)",
+        num: "Ziffern (0-9)",
+        sym: "Symbole (!@#$)",
+        exclude: "Ähnliche Zeichen ausschließen (0, O, 1, l)",
+        customSym: "Eigene Symbole (optional)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "Keine Cloud-Speicherung; alles läuft im Browser.\nPasswörter werden nicht hochgeladen und nicht übers Netz gesendet.",
+        alertNoCharset: "Wählen Sie mindestens einen Zeichentyp.",
+        alertCannot: "Mit den aktuellen Optionen kann kein Passwort erzeugt werden.",
+        toastGenFirst: "Erstellen Sie zuerst ein Passwort.",
+        toastCopied: "In die Zwischenablage kopiert",
+        toastCopyFail: "Kopieren fehlgeschlagen — manuell kopieren",
+        themeToggle: "Helles / dunkles Design umschalten",
+        langLabel: "Sprache",
+        charsUnit: "Zeichen",
+      },
+      ja: {
+        title: "パスワード生成",
+        placeholder: "生成をクリック",
+        strengthPrefix: "強度：",
+        strength_none: "なし",
+        strength_weak: "弱い",
+        strength_strong: "強い",
+        strength_very: "非常に強い",
+        generate: "パスワードを生成",
+        copy: "コピー",
+        copyAria: "パスワードをコピー",
+        lengthLabel: "文字数",
+        upper: "大文字 (A-Z)",
+        lower: "小文字 (a-z)",
+        num: "数字 (0-9)",
+        sym: "記号 (!@#$)",
+        exclude: "紛らわしい文字を除外 (0,O,1,l)",
+        customSym: "カスタム記号（任意）",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "クラウドに保存されず、すべてブラウザ内で処理されます。\nパスワードはアップロードされず、ネットワーク送信もありません。",
+        alertNoCharset: "少なくとも1種類の文字を選択してください。",
+        alertCannot: "現在の設定では生成できません。",
+        toastGenFirst: "先にパスワードを生成してください。",
+        toastCopied: "クリップボードにコピーしました",
+        toastCopyFail: "コピーに失敗しました — 手動でコピーしてください",
+        themeToggle: "ライト / ダークテーマの切替",
+        langLabel: "言語",
+        charsUnit: "文字",
+      },
+      pt: {
+        title: "Gerador de senhas",
+        placeholder: "Clique em Gerar",
+        strengthPrefix: "Força:",
+        strength_none: "Nenhuma",
+        strength_weak: "Fraca",
+        strength_strong: "Forte",
+        strength_very: "Muito forte",
+        generate: "Gerar senha",
+        copy: "Copiar",
+        copyAria: "Copiar senha",
+        lengthLabel: "Comprimento da senha",
+        upper: "Maiúsculas (A-Z)",
+        lower: "Minúsculas (a-z)",
+        num: "Números (0-9)",
+        sym: "Símbolos (!@#$)",
+        exclude: "Excluir similares (0, O, 1, l)",
+        customSym: "Símbolos personalizados (opcional)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "Sem dados na nuvem; tudo roda no seu navegador.\nAs senhas não são enviadas nem trafegam na rede.",
+        alertNoCharset: "Selecione pelo menos um tipo de caractere.",
+        alertCannot: "Não é possível gerar com as opções atuais.",
+        toastGenFirst: "Gere uma senha primeiro.",
+        toastCopied: "Copiado para a área de transferência",
+        toastCopyFail: "Falha ao copiar — copie manualmente",
+        themeToggle: "Alternar tema claro / escuro",
+        langLabel: "Idioma",
+        charsUnit: "caracteres",
+      },
+      ru: {
+        title: "Генератор паролей",
+        placeholder: "Нажмите «Создать»",
+        strengthPrefix: "Надёжность:",
+        strength_none: "Нет",
+        strength_weak: "Слабый",
+        strength_strong: "Сильный",
+        strength_very: "Очень сильный",
+        generate: "Создать пароль",
+        copy: "Копировать",
+        copyAria: "Копировать пароль",
+        lengthLabel: "Длина пароля",
+        upper: "Заглавные (A-Z)",
+        lower: "Строчные (a-z)",
+        num: "Цифры (0-9)",
+        sym: "Символы (!@#$)",
+        exclude: "Исключить похожие (0, O, 1, l)",
+        customSym: "Свои символы (необязательно)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "Без облака; всё выполняется в браузере.\nПароли не загружаются и не передаются по сети.",
+        alertNoCharset: "Выберите хотя бы один тип символов.",
+        alertCannot: "Невозможно создать пароль с текущими настройками.",
+        toastGenFirst: "Сначала создайте пароль.",
+        toastCopied: "Скопировано в буфер обмена",
+        toastCopyFail: "Не удалось скопировать — скопируйте вручную",
+        themeToggle: "Светлая / тёмная тема",
+        langLabel: "Язык",
+        charsUnit: "символов",
+      },
+      ar: {
+        title: "مُولّد كلمات المرور",
+        placeholder: "اضغط «إنشاء»",
+        strengthPrefix: "القوة:",
+        strength_none: "لا شيء",
+        strength_weak: "ضعيف",
+        strength_strong: "قوي",
+        strength_very: "قوي جداً",
+        generate: "إنشاء كلمة مرور",
+        copy: "نسخ",
+        copyAria: "نسخ كلمة المرور",
+        lengthLabel: "طول كلمة المرور",
+        upper: "أحرف كبيرة (A-Z)",
+        lower: "أحرف صغيرة (a-z)",
+        num: "أرقام (0-9)",
+        sym: "رموز (!@#$)",
+        exclude: "استبعاد المتشابهة (0، O، 1، l)",
+        customSym: "رموز مخصصة (اختياري)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "لا تُحفظ البيانات في السحابة؛ كل شيء داخل المتصفح.\nكلمات المرور لا تُرفع ولا تُرسل عبر الشبكة.",
+        alertNoCharset: "اختر نوعاً واحداً على الأقل من الأحرف.",
+        alertCannot: "لا يمكن الإنشاء بالخيارات الحالية.",
+        toastGenFirst: "أنشئ كلمة مرور أولاً.",
+        toastCopied: "تم النسخ إلى الحافظة",
+        toastCopyFail: "فشل النسخ — انسخ يدوياً",
+        themeToggle: "تبديل السمة الفاتحة / الداكنة",
+        langLabel: "اللغة",
+        charsUnit: "حرفاً",
+      },
+      ko: {
+        title: "비밀번호 생성기",
+        placeholder: "생성을 누르세요",
+        strengthPrefix: "강도:",
+        strength_none: "없음",
+        strength_weak: "약함",
+        strength_strong: "강함",
+        strength_very: "매우 강함",
+        generate: "비밀번호 생성",
+        copy: "복사",
+        copyAria: "비밀번호 복사",
+        lengthLabel: "비밀번호 길이",
+        upper: "대문자 (A-Z)",
+        lower: "소문자 (a-z)",
+        num: "숫자 (0-9)",
+        sym: "기호 (!@#$)",
+        exclude: "혼동 문자 제외 (0, O, 1, l)",
+        customSym: "사용자 기호 (선택)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "클라우드에 저장되지 않으며 브라우저에서만 처리됩니다.\n비밀번호는 업로드되거나 네트워크로 전송되지 않습니다.",
+        alertNoCharset: "문자 유형을 하나 이상 선택하세요.",
+        alertCannot: "현재 옵션으로는 생성할 수 없습니다.",
+        toastGenFirst: "먼저 비밀번호를 생성하세요.",
+        toastCopied: "클립보드에 복사됨",
+        toastCopyFail: "복사 실패 — 직접 복사하세요",
+        themeToggle: "밝은 / 어두운 테마 전환",
+        langLabel: "언어",
+        charsUnit: "자",
+      },
+      it: {
+        title: "Generatore di password",
+        placeholder: "Clicca Genera",
+        strengthPrefix: "Sicurezza:",
+        strength_none: "Nessuna",
+        strength_weak: "Debole",
+        strength_strong: "Forte",
+        strength_very: "Molto forte",
+        generate: "Genera password",
+        copy: "Copia",
+        copyAria: "Copia password",
+        lengthLabel: "Lunghezza password",
+        upper: "Maiuscole (A-Z)",
+        lower: "Minuscole (a-z)",
+        num: "Numeri (0-9)",
+        sym: "Simboli (!@#$)",
+        exclude: "Escludi simili (0, O, 1, l)",
+        customSym: "Simboli personalizzati (opzionale)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "Nessun dato nel cloud; tutto nel browser.\nLe password non vengono caricate né inviate in rete.",
+        alertNoCharset: "Seleziona almeno un tipo di carattere.",
+        alertCannot: "Impossibile generare con le opzioni attuali.",
+        toastGenFirst: "Genera prima una password.",
+        toastCopied: "Copiato negli appunti",
+        toastCopyFail: "Copia non riuscita — copia manualmente",
+        themeToggle: "Tema chiaro / scuro",
+        langLabel: "Lingua",
+        charsUnit: "caratteri",
+      },
+      hi: {
+        title: "पासवर्ड जेनरेटर",
+        placeholder: "जेनरेट दबाएँ",
+        strengthPrefix: "मज़बूती:",
+        strength_none: "कोई नहीं",
+        strength_weak: "कमज़ोर",
+        strength_strong: "मज़बूत",
+        strength_very: "बहुत मज़बूत",
+        generate: "पासवर्ड बनाएँ",
+        copy: "कॉपी",
+        copyAria: "पासवर्ड कॉपी करें",
+        lengthLabel: "पासवर्ड की लंबाई",
+        upper: "बड़े अक्षर (A-Z)",
+        lower: "छोटे अक्षर (a-z)",
+        num: "अंक (0-9)",
+        sym: "प्रतीक (!@#$)",
+        exclude: "मिलते-जुलते छोड़ें (0, O, 1, l)",
+        customSym: "कस्टम प्रतीक (वैकल्पिक)",
+        customPlaceholder: "!@#$%^&*",
+        tagline:
+          "क्लाउड में डेटा नहीं; सब कुछ ब्राउज़र में।\nपासवर्ड अपलोड या नेटवर्क पर नहीं भेजे जाते।",
+        alertNoCharset: "कम से कम एक वर्ण प्रकार चुनें।",
+        alertCannot: "वर्तमान विकल्पों से पासवर्ड नहीं बन सकता।",
+        toastGenFirst: "पहले पासवर्ड जेनरेट करें।",
+        toastCopied: "क्लिपबोर्ड पर कॉपी हो गया",
+        toastCopyFail: "कॉपी विफल — मैन्युअल कॉपी करें",
+        themeToggle: "लाइट / डार्क थीम",
+        langLabel: "भाषा",
+        charsUnit: "अक्षर",
+      },
+    };
+
+    let currentLocale = "en";
+
+    const el = (id) => document.getElementById(id);
+
+    function T() {
+      return I18N[currentLocale] || I18N.en;
+    }
+
+    function isRtl() {
+      return currentLocale === "ar";
+    }
+
+    function setDocumentDir() {
+      const rtl = isRtl();
+      document.documentElement.setAttribute("dir", rtl ? "rtl" : "ltr");
+      document.documentElement.setAttribute("lang", currentLocale === "zh" ? "zh-Hans" : currentLocale);
+    }
+
+    function setTagline() {
+      el("tagline").textContent = T().tagline;
+    }
+
+    function setPlaceholderText() {
+      el("result").textContent = T().placeholder;
+      el("result").setAttribute("data-empty", "1");
+    }
+
+    function strengthLevelFromPwd(pwd) {
+      if (
+        pwd.length >= 16 &&
+        /[A-Z]/.test(pwd) &&
+        /[a-z]/.test(pwd) &&
+        /[0-9]/.test(pwd) &&
+        /[^A-Za-z0-9]/.test(pwd)
+      ) {
+        return "very";
+      }
+      if (pwd.length >= 12 && /[A-Z]/.test(pwd) && /[0-9]/.test(pwd)) return "strong";
+      return "weak";
+    }
+
+    function applyStrengthLevel(level) {
+      const t = T();
+      const key = "strength_" + level;
+      el("strength").textContent = t[key] || t.strength_none;
+      el("strengthWrap").dataset.strength = level;
+    }
+
+    function refreshStrengthFromCurrentResult() {
+      if (isPlaceholderResult()) {
+        applyStrengthLevel("none");
+      } else {
+        applyStrengthLevel(strengthLevelFromPwd(el("result").textContent));
+      }
+    }
+
+    function showToast(msg, isErr) {
+      const t = el("toast");
+      t.textContent = msg;
+      t.className = "toast" + (isErr ? " err" : "");
+      t.classList.add("show");
+      clearTimeout(showToast._tid);
+      showToast._tid = setTimeout(() => t.classList.remove("show"), 2400);
+    }
+
+    function syncLengthUi() {
+      const range = el("length");
+      const n = +range.value;
+      el("lengthDisplay").textContent = String(n);
+      range.setAttribute("aria-valuenow", String(n));
+      range.setAttribute("aria-valuetext", n + " " + T().charsUnit);
+    }
+
+    el("length").addEventListener("input", syncLengthUi);
+
+    function isPlaceholderResult() {
+      return el("result").getAttribute("data-empty") === "1";
+    }
+
+    function updateCopyState() {
+      el("copyBtn").disabled = isPlaceholderResult();
+    }
+
+    el("copyBtn").onclick = () => {
+      if (isPlaceholderResult()) {
+        showToast(T().toastGenFirst, true);
+        return;
+      }
+      copyToClipboard(el("result").textContent);
+    };
+
+    el("darkMode").onclick = () => {
+      const next = document.body.dataset.theme === "dark" ? "" : "dark";
+      document.body.dataset.theme = next;
+      try {
+        localStorage.setItem("pwdTheme", next || "light");
+      } catch (e) {}
+    };
+
+    (function initTheme() {
+      try {
+        const saved = localStorage.getItem("pwdTheme");
+        if (saved === "dark") document.body.dataset.theme = "dark";
+      } catch (e) {}
+    })();
+
+    function fillLocaleSelect() {
+      const sel = el("locale");
+      sel.innerHTML = "";
+      LOCALE_LIST.forEach(({ code, label }) => {
+        const opt = document.createElement("option");
+        opt.value = code;
+        opt.textContent = label;
+        sel.appendChild(opt);
+      });
+    }
+
+    function applyLocale(code, skipSave) {
+      if (!I18N[code]) code = "en";
+      currentLocale = code;
+      setDocumentDir();
+
+      const t = T();
+      document.title = t.title;
+      el("titleText").textContent = t.title;
+      el("generate").textContent = t.generate;
+      el("strengthPrefix").textContent = t.strengthPrefix;
+      el("lblLength").textContent = t.lengthLabel;
+      el("lblUpper").textContent = t.upper;
+      el("lblLower").textContent = t.lower;
+      el("lblNum").textContent = t.num;
+      el("lblSym").textContent = t.sym;
+      el("lblExclude").textContent = t.exclude;
+      el("lblCustomSym").textContent = t.customSym;
+      el("customSym").placeholder = t.customPlaceholder;
+      el("copyBtn").textContent = t.copy;
+      el("copyBtn").setAttribute("aria-label", t.copyAria);
+      el("darkMode").title = t.themeToggle;
+      el("lblLocale").textContent = t.langLabel;
+      setTagline();
+
+      if (isPlaceholderResult()) {
+        setPlaceholderText();
+      }
+
+      el("locale").value = currentLocale;
+      if (!skipSave) {
+        try {
+          localStorage.setItem("pwdLocale", currentLocale);
+        } catch (e) {}
+      }
+
+      syncLengthUi();
+      updateCopyState();
+      refreshStrengthFromCurrentResult();
+    }
+
+    fillLocaleSelect();
+
+    el("locale").addEventListener("change", () => {
+      applyLocale(el("locale").value);
+    });
+
+    function randomInt(max) {
+      if (max <= 0) return 0;
+      const buf = new Uint32Array(1);
+      const modulus = 4294967296;
+      const limit = modulus - (modulus % max);
+      do {
+        crypto.getRandomValues(buf);
+      } while (buf[0] >= limit);
+      return buf[0] % max;
+    }
+
+    function pickChar(str) {
+      return str.charAt(randomInt(str.length));
+    }
+
+    function buildPassword(len, charset, requiredPools) {
+      const pools = requiredPools.filter((p) => p.length > 0);
+      if (!charset.length || !pools.length) return "";
+      const out = [];
+      for (let i = 0; i < pools.length; i++) out.push(pickChar(pools[i]));
+      while (out.length < len) out.push(pickChar(charset));
+      for (let i = out.length - 1; i > 0; i--) {
+        const j = randomInt(i + 1);
+        const t = out[i];
+        out[i] = out[j];
+        out[j] = t;
+      }
+      return out.join("");
+    }
+
+    el("generate").onclick = () => {
+      const rawLen = +el("length").value;
+      const len = Math.min(64, Math.max(4, Math.floor(rawLen)) || 16);
+      el("length").value = String(len);
+      syncLengthUi();
+
+      const upper = el("upper").checked;
+      const lower = el("lower").checked;
+      const num = el("num").checked;
+      const sym = el("sym").checked;
+      const exclude = el("exclude").checked;
+      const custom = el("customSym").value.trim();
+
+      let upperSet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+      let lowerSet = "abcdefghijklmnopqrstuvwxyz";
+      let numSet = "0123456789";
+      let symSet = custom || "!@#$%^&*()_+-=[]{}|;:,.<>?";
+
+      if (exclude) {
+        const re = /[0Ol1I]/g;
+        upperSet = upperSet.replace(re, "");
+        lowerSet = lowerSet.replace(re, "");
+        numSet = numSet.replace(re, "");
+        symSet = symSet.replace(re, "");
+      }
+
+      const pools = [];
+      let charset = "";
+      if (upper) {
+        charset += upperSet;
+        pools.push(upperSet);
+      }
+      if (lower) {
+        charset += lowerSet;
+        pools.push(lowerSet);
+      }
+      if (num) {
+        charset += numSet;
+        pools.push(numSet);
+      }
+      if (sym) {
+        charset += symSet;
+        pools.push(symSet);
+      }
+
+      if (charset === "") {
+        alert(T().alertNoCharset);
+        return;
+      }
+
+      let pwd = "";
+      if (len < pools.length) {
+        for (let i = 0; i < len; i++) pwd += pickChar(charset);
+      } else {
+        pwd = buildPassword(len, charset, pools);
+      }
+      if (!pwd) {
+        alert(T().alertCannot);
+        return;
+      }
+
+      el("result").textContent = pwd;
+      el("result").removeAttribute("data-empty");
+      applyStrengthLevel(strengthLevelFromPwd(pwd));
+      updateCopyState();
+    };
+
+    function copyToClipboard(text) {
+      const okMsg = T().toastCopied;
+      const failMsg = T().toastCopyFail;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(
+          () => showToast(okMsg),
+          () => fallbackCopy(text, okMsg, failMsg)
+        );
+      } else {
+        fallbackCopy(text, okMsg, failMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg, failMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(ok ? okMsg : failMsg, !ok);
+      } catch (e) {
+        document.body.removeChild(ta);
+        showToast(failMsg, true);
+      }
+    }
+
+    (function initLocale() {
+      let saved = "en";
+      try {
+        saved = localStorage.getItem("pwdLocale") || "en";
+      } catch (e) {}
+      if (!I18N[saved]) saved = "en";
+      el("locale").value = saved;
+      applyLocale(saved, true);
+      try {
+        localStorage.setItem("pwdLocale", saved);
+      } catch (e) {}
+    })();
+  </script>
+</body>
+</html>
